@@ -14,10 +14,30 @@ h2{font-size:17px;margin:0 0 12px}p{line-height:1.5}.muted{color:var(--muted);fo
 .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}button{border:0;border-radius:12px;padding:12px 15px;font-weight:750;font-size:14px;background:var(--accent);color:#06251f;cursor:pointer}button.secondary{background:#244464;color:var(--ink);border:1px solid #3c6286}button:disabled{opacity:.5;cursor:not-allowed}
 .result{background:#07182a;border:1px solid #35617d;border-radius:14px;padding:15px;margin-top:14px}.key{font-size:clamp(27px,7vw,38px);font-weight:850;letter-spacing:2px;color:#75e0c0;word-break:break-all}.result small{color:var(--muted)}.kv{display:grid;grid-template-columns:minmax(115px, .7fr) 1.3fr;gap:8px;padding:8px 0;border-bottom:1px solid #1c3956;font-size:13px}.kv:last-child{border:0}.kv span:first-child{color:var(--muted)}.kv code{word-break:break-all;color:#e7f3ff}
 #status{margin-top:10px;color:var(--warn);font-size:13px;min-height:18px}video{width:100%;max-height:330px;background:#000;border-radius:12px;margin-top:10px;display:none}footer{font-size:12px;color:var(--muted);line-height:1.55;margin:20px 3px}a{color:#83d9c4}
+#login{position:fixed;inset:0;background:linear-gradient(150deg,#07111f,#0d2440 65%,#102b49);display:grid;place-items:center;padding:20px;z-index:50}
+#login .card{width:min(380px,100%);margin:0}
+#login .logo{width:54px;height:54px;border-radius:16px;margin:0 auto 14px;font-size:27px}
+#login h2{text-align:center}#loginError{color:#ff8e8e;font-size:13px;min-height:18px;margin-top:8px;text-align:center}
+#app{display:none}
 </style>
 </head>
 <body>
-<main>
+<div id="login">
+  <section class="card">
+    <div class="logo">QR</div>
+    <h2>Iniciar sesión</h2>
+    <p class="muted" style="text-align:center;margin-top:0">Ingresa tus credenciales para continuar.</p>
+    <form id="loginForm">
+      <label for="user">Usuario</label>
+      <input id="user" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" style="width:100%;background:#08182b;color:var(--ink);border:1px solid #355575;border-radius:12px;padding:13px;font:inherit">
+      <label for="pass">Contraseña</label>
+      <input id="pass" type="password" autocomplete="current-password" style="width:100%;background:#08182b;color:var(--ink);border:1px solid #355575;border-radius:12px;padding:13px;font:inherit">
+      <div class="actions"><button type="submit" style="width:100%">Entrar</button></div>
+      <div id="loginError" role="alert"></div>
+    </form>
+  </section>
+</div>
+<main id="app">
   <header class="brand">
     <div class="logo">QR</div>
     <div><h1>QR Key</h1><p>Generador local de claves para equipos MTC / Android TV</p></div>
@@ -80,6 +100,25 @@ h2{font-size:17px;margin:0 0 12px}p{line-height:1.5}.muted{color:var(--muted);fo
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
+
+// --- Login ---
+const USERS = { "vxniel": "2907" };
+function openApp(){ $("login").style.display="none"; $("app").style.display="block"; }
+if(sessionStorage.getItem("qrAuth")==="1") openApp();
+$("loginForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const u=$("user").value.trim().toLowerCase(), p=$("pass").value;
+  if(USERS[u] && USERS[u]===p){
+    sessionStorage.setItem("qrAuth","1");
+    $("loginError").textContent="";
+    openApp();
+  } else {
+    $("loginError").textContent="Usuario o contraseña incorrectos.";
+    $("pass").value="";
+    $("pass").focus();
+  }
+});
+
 const N = 1011598576330305818053055607130439100187556758305934415942311n;
 const D = 48127994278009270193774926881401896944141717355970508623041n;
 
