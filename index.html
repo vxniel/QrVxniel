@@ -32,6 +32,10 @@ h2{font-size:17px;margin:0 0 12px}p{line-height:1.5}.muted{color:var(--muted);fo
       <input id="user" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" style="width:100%;background:#08182b;color:var(--ink);border:1px solid #355575;border-radius:12px;padding:13px;font:inherit">
       <label for="pass">Contraseña</label>
       <input id="pass" type="password" autocomplete="current-password" style="width:100%;background:#08182b;color:var(--ink);border:1px solid #355575;border-radius:12px;padding:13px;font:inherit">
+      <label style="display:flex;align-items:center;gap:9px;font-weight:500;margin-top:14px;cursor:pointer">
+        <input id="remember" type="checkbox" style="width:18px;height:18px;accent-color:var(--accent)">
+        Recordar usuario y contraseña
+      </label>
       <div class="actions"><button type="submit" style="width:100%">Entrar</button></div>
       <div id="loginError" role="alert"></div>
     </form>
@@ -104,12 +108,22 @@ const $ = id => document.getElementById(id);
 // --- Login ---
 const USERS = { "vxniel": "2907" };
 function openApp(){ $("login").style.display="none"; $("app").style.display="block"; }
+// Precargar credenciales recordadas
+try{
+  const saved=JSON.parse(localStorage.getItem("qrRemember")||"null");
+  if(saved){ $("user").value=saved.u||""; $("pass").value=saved.p||""; $("remember").checked=true; }
+}catch(e){}
 if(sessionStorage.getItem("qrAuth")==="1") openApp();
 $("loginForm").addEventListener("submit",e=>{
   e.preventDefault();
   const u=$("user").value.trim().toLowerCase(), p=$("pass").value;
   if(USERS[u] && USERS[u]===p){
     sessionStorage.setItem("qrAuth","1");
+    if($("remember").checked){
+      localStorage.setItem("qrRemember",JSON.stringify({u:$("user").value.trim(),p}));
+    } else {
+      localStorage.removeItem("qrRemember");
+    }
     $("loginError").textContent="";
     openApp();
   } else {
